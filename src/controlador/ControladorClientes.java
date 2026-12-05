@@ -13,7 +13,7 @@ import java.sql.SQLException;
  *
  * @author USER
  */
-public class ControladorCliente {
+public class ControladorClientes {
     private final ClienteDAO dao = new ClienteDAO();
     
     //Listar clientes
