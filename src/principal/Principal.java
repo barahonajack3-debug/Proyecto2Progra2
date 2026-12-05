@@ -67,5 +67,14 @@ public class Principal {
         } catch (SQLException e) {
             System.out.println("Error: " + e.getMessage());
         }
+        javax.swing.JFrame f = new javax.swing.JFrame("Prueba Clientes");
+        f.add(new vista.PnlClientes());
+        f.pack();
+        f.setLocationRelativeTo(null);
+        f.setDefaultCloseOperation(javax.swing.JFrame.EXIT_ON_CLOSE);
+        f.setVisible(true);
     }
+    
+    
+    
 }
