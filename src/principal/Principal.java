@@ -5,7 +5,9 @@
 package principal;
 
 import conexion.ConexionBD;
+import dao.ClienteDAO;
 import java.sql.SQLException;
+import modelo.Cliente;
 import org.mariadb.jdbc.Connection;
 
 /**
@@ -21,6 +23,14 @@ public class Principal {
         try (Connection con = (Connection) ConexionBD.conectar()) {
             System.out.println("Conexión exitosa a: " + con.getCatalog());
         }catch (SQLException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+        ClienteDAO dao = new ClienteDAO();
+        try {
+            for (Cliente c : dao.listar()) {
+            System.out.println(c.getIdCliente() + " | " + c.getNombre());
+            }
+        } catch (SQLException e) {
             System.out.println("Error: " + e.getMessage());
         }
     }
