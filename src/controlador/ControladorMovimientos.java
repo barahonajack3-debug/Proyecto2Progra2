@@ -4,10 +4,27 @@
  */
 package controlador;
 
+import dao.MovimientoDAO;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import modelo.Movimiento;
+
 /**
  *
  * @author USER
  */
 public class ControladorMovimientos {
+    private final MovimientoDAO dao;
     
+    public ControladorMovimientos() {
+        dao = new MovimientoDAO();
+    }
+    
+    public ArrayList<Movimiento> listar() throws SQLException {
+        return dao.listar();
+    }
+
+    public ArrayList<Movimiento> listarPorCuenta(int idCuenta) throws SQLException {
+        return dao.listarPorCuenta(idCuenta);
+    }
 }
