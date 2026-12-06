@@ -73,8 +73,8 @@ public class OperacionDAO {
                     String motivoRechazo = validarTransferencia(origen, destino, monto);
 
                     if (motivoRechazo != null) {
-                        registrarRechazo(conexion, idCuentaOrigen, idCuentaDestino,
-                                tipo, monto, motivoRechazo);
+                        registrarMovimiento(conexion, idCuentaOrigen, idCuentaDestino,
+                                tipo, monto, "RECHAZADO", motivoRechazo);
 
                         conexion.commit();
                         transaccionConfirmada = true;
@@ -82,6 +82,26 @@ public class OperacionDAO {
                         return new ResultadoOperacion(
                                 EstadoOperacion.RECHAZADA, motivoRechazo);
                     }
+
+                    BigDecimal nuevoSaldoOrigen = origen.saldo().subtract(monto);
+                    BigDecimal nuevoSaldoDestino = destino.saldo().add(monto);
+
+                    actualizarSaldo(conexion, idCuentaOrigen, nuevoSaldoOrigen);
+
+                    if (simularError) {
+                        throw new SQLException("Error simulado en la transferencia.");
+                    }
+
+                    actualizarSaldo(conexion, idCuentaDestino, nuevoSaldoDestino);
+
+                    String detalle = "Transferencia aplicada correctamente.";
+                    registrarMovimiento(conexion, idCuentaOrigen, idCuentaDestino,
+                            tipo, monto, "APLICADO", detalle);
+
+                    conexion.commit();
+                    transaccionConfirmada = true;
+
+                    return new ResultadoOperacion(EstadoOperacion.APLICADA, detalle);
                 }
 
                 return new ResultadoOperacion(
@@ -97,13 +117,30 @@ public class OperacionDAO {
         }
     }
 
-    private void registrarRechazo(
+    private void actualizarSaldo(
+            Connection conexion, int idCuenta, BigDecimal nuevoSaldo)
+            throws SQLException {
+
+        String sql = "UPDATE cuentas SET saldo = ? WHERE id_cuenta = ?";
+
+        try (PreparedStatement actualizacion = conexion.prepareStatement(sql)) {
+            actualizacion.setBigDecimal(1, nuevoSaldo);
+            actualizacion.setInt(2, idCuenta);
+
+            if (actualizacion.executeUpdate() != 1) {
+                throw new SQLException("No se pudo actualizar el saldo de la cuenta " + idCuenta);
+            }
+        }
+    }
+
+    private void registrarMovimiento(
             Connection conexion,
             int idCuentaOrigen,
             int idCuentaDestino,
             TipoOperacion tipo,
             BigDecimal monto,
-            String motivoRechazo) throws SQLException {
+            String estado,
+            String detalle) throws SQLException {
 
         String sql = "{CALL sp_registrar_movimiento(?, ?, ?, ?, ?, ?)}";
 
@@ -112,8 +149,8 @@ public class OperacionDAO {
             movimiento.setInt(2, idCuentaDestino);
             movimiento.setString(3, tipo.name());
             movimiento.setBigDecimal(4, monto);
-            movimiento.setString(5, "RECHAZADO");
-            movimiento.setString(6, motivoRechazo);
+            movimiento.setString(5, estado);
+            movimiento.setString(6, detalle);
             movimiento.execute();
         }
     }
