@@ -6,6 +6,7 @@ package dao;
 
 import conexion.ConexionBD;
 import java.math.BigDecimal;
+import java.sql.CallableStatement;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -39,6 +40,7 @@ public class OperacionDAO {
 
         try (Connection conexion = ConexionBD.conectar()) {
             conexion.setAutoCommit(false);
+            boolean transaccionConfirmada = false;
 
             try {
                 CuentaBloqueada origen = null;
@@ -71,21 +73,48 @@ public class OperacionDAO {
                     String motivoRechazo = validarTransferencia(origen, destino, monto);
 
                     if (motivoRechazo != null) {
+                        registrarRechazo(conexion, idCuentaOrigen, idCuentaDestino,
+                                tipo, monto, motivoRechazo);
+
+                        conexion.commit();
+                        transaccionConfirmada = true;
+
                         return new ResultadoOperacion(
-                                EstadoOperacion.ERROR,
-                                "Validación de transferencia: " + motivoRechazo
-                                        + " El registro del rechazo está pendiente de implementación.");
+                                EstadoOperacion.RECHAZADA, motivoRechazo);
                     }
                 }
 
                 return new ResultadoOperacion(
                         EstadoOperacion.ERROR, "Operación aún no implementada.");
             } finally {
-                conexion.rollback();
+                if (!transaccionConfirmada) {
+                    conexion.rollback();
+                }
             }
         } catch (SQLException ex) {
             return new ResultadoOperacion(
-                    EstadoOperacion.ERROR, "No se pudo consultar y bloquear las cuentas.");
+                    EstadoOperacion.ERROR, "Ocurrió un error en la transacción bancaria.");
+        }
+    }
+
+    private void registrarRechazo(
+            Connection conexion,
+            int idCuentaOrigen,
+            int idCuentaDestino,
+            TipoOperacion tipo,
+            BigDecimal monto,
+            String motivoRechazo) throws SQLException {
+
+        String sql = "{CALL sp_registrar_movimiento(?, ?, ?, ?, ?, ?)}";
+
+        try (CallableStatement movimiento = conexion.prepareCall(sql)) {
+            movimiento.setInt(1, idCuentaOrigen);
+            movimiento.setInt(2, idCuentaDestino);
+            movimiento.setString(3, tipo.name());
+            movimiento.setBigDecimal(4, monto);
+            movimiento.setString(5, "RECHAZADO");
+            movimiento.setString(6, motivoRechazo);
+            movimiento.execute();
         }
     }
 
