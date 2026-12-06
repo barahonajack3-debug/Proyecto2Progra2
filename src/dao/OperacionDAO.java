@@ -4,7 +4,12 @@
  */
 package dao;
 
+import conexion.ConexionBD;
 import java.math.BigDecimal;
+import java.sql.Connection;
+import java.sql.SQLException;
+import modelo.EstadoOperacion;
+import modelo.ResultadoOperacion;
 import modelo.TipoOperacion;
 
 /**
@@ -14,6 +19,33 @@ import modelo.TipoOperacion;
 public class OperacionDAO {
     
     private static final BigDecimal MONTO_MAXIMO = new BigDecimal ("9999999999999.99");
+
+    public ResultadoOperacion ejecutarOperacion(
+            TipoOperacion tipo,
+            Integer idCuentaOrigen,
+            Integer idCuentaDestino,
+            BigDecimal monto,
+            boolean simularError) {
+
+        String errorValidacion = validarEntrada(
+                tipo, idCuentaOrigen, idCuentaDestino, monto);
+
+        if (errorValidacion != null) {
+            return new ResultadoOperacion(
+                    EstadoOperacion.INVALIDA, errorValidacion);
+        }
+
+        try (Connection conexion = ConexionBD.conectar()) {
+            conexion.setAutoCommit(false);
+
+            // Aquí irá el bloque que consulta y bloquea las cuentas.
+            return new ResultadoOperacion(
+                    EstadoOperacion.ERROR, "Operación aún no implementada.");
+        } catch (SQLException ex) {
+            return new ResultadoOperacion(
+                    EstadoOperacion.ERROR, "No se pudo preparar la transacción bancaria.");
+        }
+    }
     
     private String validarEntrada (TipoOperacion tipo, Integer idCuentaOrigen,Integer idCuentaDestino, BigDecimal monto){
       
