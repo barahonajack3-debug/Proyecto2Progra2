@@ -4,15 +4,9 @@
  */
 package principal;
 
-import conexion.ConexionBD;
-import dao.ClienteDAO;
-import dao.CuentaDAO;
-import dao.MovimientoDAO;
-import java.sql.SQLException;
-import modelo.Cliente;
-import modelo.Cuenta;
-import modelo.Movimiento;
-import org.mariadb.jdbc.Connection;
+import java.awt.EventQueue;
+import javax.swing.JFrame;
+import vista.PnlClientes;
 
 /**
  *
@@ -20,8 +14,16 @@ import org.mariadb.jdbc.Connection;
  */
 public class Principal {
 
-    public static void main(String[] args) throws SQLException {
-        
+    public static void main(String[] args) {
+        // Ventana temporal de prueba mientras se desarrolla la ventana principal.
+        // No se crean cuentas ni se modifican datos automáticamente al iniciar.
+        EventQueue.invokeLater(() -> {
+            JFrame f = new JFrame("Sistema Bancario - Clientes");
+            f.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+            f.add(new PnlClientes());
+            f.pack();
+            f.setLocationRelativeTo(null);
+            f.setVisible(true);
+        });
     }
 }
-

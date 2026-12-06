@@ -186,6 +186,7 @@ public class PnlClientes extends javax.swing.JPanel {
         btnModificar.setForeground(new java.awt.Color(255, 255, 255));
         btnModificar.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Iconos24/Edit.png"))); // NOI18N
         btnModificar.setText("Modificar");
+        btnModificar.addActionListener(this::btnModificarActionPerformed);
 
         btnEliminar.setBackground(new java.awt.Color(204, 0, 51));
         btnEliminar.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
@@ -332,6 +333,8 @@ public class PnlClientes extends javax.swing.JPanel {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnBuscarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBuscarActionPerformed
+        // Al cambiar la búsqueda se descarta el cliente seleccionado
+        limpiarFormulario();
         refrescarTabla(txtBuscar.getText());
     }//GEN-LAST:event_btnBuscarActionPerformed
 
@@ -363,6 +366,29 @@ public class PnlClientes extends javax.swing.JPanel {
             "Error de base de datos: " + e.getMessage());
         }
     }//GEN-LAST:event_btnGuardarActionPerformed
+
+    private void btnModificarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnModificarActionPerformed
+        if (idSeleccionado == 0) {
+            JOptionPane.showMessageDialog(this, "Seleccione un cliente en la tabla.");
+            return;
+        }
+        String ident = txtIdentificacion.getText().trim();
+        String nombre = txtNombre.getText().trim();
+        String telefono = txtTelefono.getText().trim();
+        String correo = txtCorreo.getText().trim();
+        try {
+            String error = controlador.modificar(idSeleccionado, ident, nombre, telefono, correo);
+            if (error != null) {
+                JOptionPane.showMessageDialog(this, error);
+                return;
+            }
+            JOptionPane.showMessageDialog(this, "Cliente modificado correctamente.");
+            limpiarFormulario();
+            refrescarTabla(txtBuscar.getText());
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(this, "Error de base de datos: " + e.getMessage());
+        }
+    }//GEN-LAST:event_btnModificarActionPerformed
 
     private void btnEliminarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarActionPerformed
         if (idSeleccionado == 0) {

@@ -12,7 +12,7 @@ import conexion.ConexionBD;
 import java.util.ArrayList;
 import java.sql.Types;
 import modelo.Cuenta;
-import org.mariadb.jdbc.Connection;
+import java.sql.Connection;
 
 /**
  *
@@ -22,7 +22,7 @@ public class CuentaDAO {
     // Llama al procedimiento almacenado sp_crear_cuenta y devuelve el id generado
     public int crear(int idCliente) throws SQLException {
         String sql = "{CALL sp_crear_cuenta(?, ?)}";
-        try (Connection con = (Connection) ConexionBD.conectar();
+        try (Connection con = ConexionBD.conectar();
             CallableStatement cs = con.prepareCall(sql)) {
             cs.setInt(1, idCliente);
             cs.registerOutParameter(2, Types.INTEGER);
@@ -52,7 +52,7 @@ public class CuentaDAO {
     public boolean cerrar(int idCuenta) throws SQLException {
         String sql = "UPDATE cuentas SET estado = 'CERRADA' "
             + "WHERE id_cuenta = ? AND saldo = 0 AND estado = 'ACTIVA'";
-        try (Connection con = (Connection) ConexionBD.conectar();
+        try (Connection con = ConexionBD.conectar();
             PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, idCuenta);
             return ps.executeUpdate() == 1;
@@ -62,7 +62,7 @@ public class CuentaDAO {
     // Método privado reutilizable: si idCliente es null, lista todas
     private ArrayList<Cuenta> ejecutarListado(String sql, Integer idCliente)throws SQLException {
         ArrayList<Cuenta> cuentas = new ArrayList<>();
-        try (Connection con = (Connection) ConexionBD.conectar();
+        try (Connection con = ConexionBD.conectar();
             PreparedStatement ps = con.prepareStatement(sql)) {
             if (idCliente != null) {
                 ps.setInt(1, idCliente);
@@ -81,5 +81,14 @@ public class CuentaDAO {
             }
         }
         return cuentas;
+    }
+    
+    //Buscar cuenta por id
+    public Cuenta buscarPorId(int idCuenta) throws SQLException {
+        String sql = "SELECT c.*, cl.nombre FROM cuentas c "
+                   + "JOIN clientes cl ON c.id_cliente = cl.id_cliente "
+                   + "WHERE c.id_cuenta = ?";
+        ArrayList<Cuenta> lista = ejecutarListado(sql, idCuenta);
+        return lista.isEmpty() ? null : lista.get(0);
     }
 }

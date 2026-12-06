@@ -10,7 +10,7 @@ import java.sql.ResultSet;
 import conexion.ConexionBD;
 import java.util.ArrayList;
 import modelo.Movimiento;
-import org.mariadb.jdbc.Connection;
+import java.sql.Connection;
 
 /**
  *
@@ -42,7 +42,7 @@ public class MovimientoDAO {
     //
     private ArrayList<Movimiento> ejecutarListado(String sql, Integer idCuenta)throws SQLException {
         ArrayList<Movimiento> movimientos = new ArrayList<>();
-        try (Connection con = (Connection) ConexionBD.conectar();
+        try (Connection con = ConexionBD.conectar();
             PreparedStatement ps = con.prepareStatement(sql)) {
             if (idCuenta != null) {
                 ps.setInt(1, idCuenta);

@@ -8,7 +8,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import conexion.ConexionBD;
 import modelo.Cliente;
-import org.mariadb.jdbc.Connection;
+import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.ArrayList;
 
@@ -23,7 +23,7 @@ public class ClienteDAO {
         String sql = "INSERT INTO clientes "
             + "(identificacion, nombre, telefono, correo) "
             + "VALUES (?, ?, ?, ?)";
-        try (Connection con = (Connection) ConexionBD.conectar();
+        try (Connection con = ConexionBD.conectar();
             PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, c.getIdentificacion());
             ps.setString(2, c.getNombre());
@@ -37,7 +37,7 @@ public class ClienteDAO {
     public ArrayList<Cliente> listar() throws SQLException {
         ArrayList<Cliente> clientes = new ArrayList<>();
         String sql = "SELECT * FROM clientes ORDER BY id_cliente";
-        try (Connection con = (Connection) ConexionBD.conectar();
+        try (Connection con = ConexionBD.conectar();
             PreparedStatement ps = con.prepareStatement(sql);
             ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
@@ -53,7 +53,7 @@ public class ClienteDAO {
         String sql = "SELECT * FROM clientes "
             + "WHERE nombre LIKE ? OR identificacion LIKE ? "
             + "ORDER BY id_cliente";
-        try (Connection con = (Connection) ConexionBD.conectar();
+        try (Connection con = ConexionBD.conectar();
             PreparedStatement ps = con.prepareStatement(sql)) {
             String patron = "%" + texto + "%";
             ps.setString(1, patron);
@@ -71,7 +71,7 @@ public class ClienteDAO {
     public boolean modificar(Cliente c) throws SQLException {
         String sql = "UPDATE clientes SET identificacion = ?, nombre = ?, "
              + "telefono = ?, correo = ? WHERE id_cliente = ?";
-        try (Connection con = (Connection) ConexionBD.conectar();
+        try (Connection con = ConexionBD.conectar();
             PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, c.getIdentificacion());
             ps.setString(2, c.getNombre());
@@ -85,7 +85,7 @@ public class ClienteDAO {
     //Funcion para eliminar cliente
     public boolean eliminar(int idCliente) throws SQLException {
         String sql = "DELETE FROM clientes WHERE id_cliente = ?";
-        try (Connection con = (Connection) ConexionBD.conectar();
+        try (Connection con = ConexionBD.conectar();
             PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, idCliente);
             return ps.executeUpdate() > 0;
@@ -97,7 +97,7 @@ public class ClienteDAO {
     public boolean existeIdentificacion(String identificacion, int idExcluir)throws SQLException {
         String sql = "SELECT COUNT(*) FROM clientes "
             + "WHERE identificacion = ? AND id_cliente <> ?";
-        try (Connection con = (Connection) ConexionBD.conectar();
+        try (Connection con = ConexionBD.conectar();
             PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, identificacion);
             ps.setInt(2, idExcluir);
@@ -111,7 +111,7 @@ public class ClienteDAO {
     // Cuentas activas O cerradas: ambas impiden eliminar
     public boolean tieneCuentas(int idCliente) throws SQLException {
         String sql = "SELECT COUNT(*) FROM cuentas WHERE id_cliente = ?";
-        try (Connection con = (Connection) ConexionBD.conectar();
+        try (Connection con = ConexionBD.conectar();
             PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, idCliente);
             try (ResultSet rs = ps.executeQuery()) {
