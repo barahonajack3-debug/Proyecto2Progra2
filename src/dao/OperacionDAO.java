@@ -67,6 +67,17 @@ public class OperacionDAO {
                             EstadoOperacion.INVALIDA, "La cuenta de destino no existe.");
                 }
 
+                if (tipo == TipoOperacion.TRANSFERENCIA) {
+                    String motivoRechazo = validarTransferencia(origen, destino, monto);
+
+                    if (motivoRechazo != null) {
+                        return new ResultadoOperacion(
+                                EstadoOperacion.ERROR,
+                                "Validación de transferencia: " + motivoRechazo
+                                        + " El registro del rechazo está pendiente de implementación.");
+                    }
+                }
+
                 return new ResultadoOperacion(
                         EstadoOperacion.ERROR, "Operación aún no implementada.");
             } finally {
@@ -101,6 +112,31 @@ public class OperacionDAO {
         }
     }
     
+    private String validarTransferencia(
+            CuentaBloqueada origen,
+            CuentaBloqueada destino,
+            BigDecimal monto) {
+
+        if (!"ACTIVA".equals(origen.estado())) {
+            return "La cuenta de origen está cerrada.";
+        }
+
+        if (!"ACTIVA".equals(destino.estado())) {
+            return "La cuenta de destino está cerrada.";
+        }
+
+        if (origen.saldo().compareTo(monto) < 0) {
+            return "La cuenta de origen no tiene fondos suficientes.";
+        }
+
+        BigDecimal saldoDestinoResultante = destino.saldo().add(monto);
+        if (saldoDestinoResultante.compareTo(MONTO_MAXIMO) > 0) {
+            return "El saldo de la cuenta de destino superaría el límite permitido.";
+        }
+
+        return null;
+    }
+
     private String validarEntrada (TipoOperacion tipo, Integer idCuentaOrigen,Integer idCuentaDestino, BigDecimal monto){
       
         if (tipo == null){
