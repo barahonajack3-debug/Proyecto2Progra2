@@ -20,27 +20,47 @@ public class FrmPrincipal extends javax.swing.JFrame {
      */
     public FrmPrincipal() {
         initComponents();
-        setLocationRelativeTo(null);
-        btnVolver.setVisible(false);
-        
+         // 1. Color blanco al subtítulo para que contraste con el banner azul
+        jLabel2.setForeground(new java.awt.Color(210, 222, 238));
+        // 2. Registrar los paneles en el CardLayout
+        jPanel3.add(pnlMenu, "menu");
         pnlClientes = new PnlClientes();
         pnlCuentas = new PnlCuentas();
         pnlMovimientos = new PnlMovimientos();
-
         jPanel3.add(pnlClientes, "cardClientes");
         jPanel3.add(pnlCuentas, "cardCuentas");
         jPanel3.add(pnlMovimientos, "cardHistorial");
+        // 3. Conectar el botón Volve
+        btnVolver.addActionListener(e -> irAVista("menu", false));
+        // 4. Iniciar mostrando el menú principal con su tamaño exacto
+        irAVista("menu", false);
     }
 
     private void irAVista(String nombreCard, boolean enModulo) {
-    java.awt.CardLayout cl = (java.awt.CardLayout) jPanel3.getLayout();
-    cl.show(jPanel3, nombreCard);
-    btnVolver.setVisible(enModulo);
-    if (nombreCard.equals("cardClientes")) {
-    } else if (nombreCard.equals("cardCuentas")) {
-    } else if (nombreCard.equals("cardHistorial")) {
+        java.awt.CardLayout cl = (java.awt.CardLayout) jPanel3.getLayout();
+        cl.show(jPanel3, nombreCard);
+        btnVolver.setVisible(enModulo);
+        if (enModulo) {
+            // Ajusta la ventana al tamaño del módulo seleccionado (Clientes, Cuentas, Historial)
+            jLabel3.setText(obtenerTituloModulo(nombreCard));
+            pack();
+        } else {
+            // Restaura el tamaño compacto y simétrico del Menú Principal (igual al Design)
+            jLabel3.setText("Menu Principal");
+            setSize(860, 520);
+        }
+        setLocationRelativeTo(null); // Mantiene la ventana siempre centrada
     }
-}
+
+    private String obtenerTituloModulo(String nombreCard) {
+        switch (nombreCard) {
+            case "cardClientes": return "Gestión de Clientes";
+            case "cardCuentas": return "Gestión de Cuentas";
+            case "cardOperaciones": return "Operaciones Bancarias";
+            case "cardHistorial": return "Historial de Movimientos";
+            default: return "Menu Principal";
+        }
+    }
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -65,7 +85,7 @@ public class FrmPrincipal extends javax.swing.JFrame {
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
-        jPanel1.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
+        jPanel1.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createBevelBorder(javax.swing.border.BevelBorder.RAISED), javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0))));
 
         jPanel2.setBackground(new java.awt.Color(23, 55, 94));
 
@@ -74,6 +94,7 @@ public class FrmPrincipal extends javax.swing.JFrame {
         jLabel1.setForeground(new java.awt.Color(255, 255, 255));
         jLabel1.setText("BANCA DIGITAL");
 
+        jLabel2.setBackground(new java.awt.Color(255, 255, 255));
         jLabel2.setText("Sistema de gestion bancaria");
 
         javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
@@ -101,6 +122,7 @@ public class FrmPrincipal extends javax.swing.JFrame {
         jLabel3.setText("Menu Principal");
 
         btnVolver.setText("Volver ");
+        btnVolver.addActionListener(this::btnVolverActionPerformed);
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
@@ -112,7 +134,7 @@ public class FrmPrincipal extends javax.swing.JFrame {
                     .addComponent(jPanel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addGroup(jPanel1Layout.createSequentialGroup()
                         .addComponent(jLabel3)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 272, Short.MAX_VALUE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addComponent(btnVolver)))
                 .addContainerGap())
         );
@@ -131,50 +153,36 @@ public class FrmPrincipal extends javax.swing.JFrame {
         jPanel3.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
         jPanel3.setLayout(new java.awt.CardLayout());
 
+        pnlMenu.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createBevelBorder(javax.swing.border.BevelBorder.RAISED), javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0))));
+        pnlMenu.setLayout(new java.awt.GridLayout(2, 2, 15, 15));
+
         jButton1.setBackground(new java.awt.Color(255, 255, 255));
+        jButton1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Iconos32/emblem-people.png"))); // NOI18N
         jButton1.setText("<html><b>Clientes</b><br><font color='#666666'>Registrar, consultar, modificar y eliminar clientes.</font></html>");
         jButton1.setFocusPainted(false);
+        jButton1.addActionListener(this::jButton1ActionPerformed);
+        pnlMenu.add(jButton1);
 
         jButton2.setBackground(new java.awt.Color(255, 255, 255));
+        jButton2.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Iconos32/Email (3).png"))); // NOI18N
         jButton2.setText("<html><b>Cuentas</b><br><font color='#666666'>Crear, consultar y cerrar cuentas bancarias.</font></html>");
         jButton2.setFocusPainted(false);
+        jButton2.addActionListener(this::jButton2ActionPerformed);
+        pnlMenu.add(jButton2);
 
         jButton3.setBackground(new java.awt.Color(255, 255, 255));
+        jButton3.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Iconos48/application_vnd.oasis.opendocument.spreadsheet (4).png"))); // NOI18N
         jButton3.setText("<html><b>Operaciones</b><br><font color='#666666'>Transacciones y procesamiento automático.</font></html>");
         jButton3.setFocusPainted(false);
+        jButton3.addActionListener(this::jButton3ActionPerformed);
+        pnlMenu.add(jButton3);
 
         jButton4.setBackground(new java.awt.Color(255, 255, 255));
+        jButton4.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Iconos32/emblem-package.png"))); // NOI18N
         jButton4.setText("<html><b>Historial</b><br><font color='#666666'>Consultar y filtrar movimientos bancarios.</font></html>");
         jButton4.setFocusPainted(false);
-
-        javax.swing.GroupLayout pnlMenuLayout = new javax.swing.GroupLayout(pnlMenu);
-        pnlMenu.setLayout(pnlMenuLayout);
-        pnlMenuLayout.setHorizontalGroup(
-            pnlMenuLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pnlMenuLayout.createSequentialGroup()
-                .addContainerGap()
-                .addGroup(pnlMenuLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
-                    .addComponent(jButton3, javax.swing.GroupLayout.DEFAULT_SIZE, 203, Short.MAX_VALUE)
-                    .addComponent(jButton1, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE))
-                .addGap(18, 18, 18)
-                .addGroup(pnlMenuLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                    .addComponent(jButton2, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)
-                    .addComponent(jButton4, javax.swing.GroupLayout.DEFAULT_SIZE, 215, Short.MAX_VALUE))
-                .addContainerGap(16, Short.MAX_VALUE))
-        );
-        pnlMenuLayout.setVerticalGroup(
-            pnlMenuLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pnlMenuLayout.createSequentialGroup()
-                .addContainerGap()
-                .addGroup(pnlMenuLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                    .addComponent(jButton1, javax.swing.GroupLayout.DEFAULT_SIZE, 81, Short.MAX_VALUE)
-                    .addComponent(jButton2))
-                .addGap(18, 18, 18)
-                .addGroup(pnlMenuLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jButton3, javax.swing.GroupLayout.DEFAULT_SIZE, 77, Short.MAX_VALUE)
-                    .addComponent(jButton4))
-                .addGap(85, 85, 85))
-        );
+        jButton4.addActionListener(this::jButton4ActionPerformed);
+        pnlMenu.add(jButton4);
 
         jPanel3.add(pnlMenu, "card2");
 
@@ -186,9 +194,7 @@ public class FrmPrincipal extends javax.swing.JFrame {
                 .addContainerGap()
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jPanel3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addGroup(layout.createSequentialGroup()
-                        .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(0, 0, Short.MAX_VALUE)))
+                    .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addContainerGap())
         );
         layout.setVerticalGroup(
@@ -197,12 +203,32 @@ public class FrmPrincipal extends javax.swing.JFrame {
                 .addContainerGap()
                 .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jPanel3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(jPanel3, javax.swing.GroupLayout.DEFAULT_SIZE, 187, Short.MAX_VALUE)
                 .addContainerGap())
         );
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
+        irAVista("cardClientes", true);
+    }//GEN-LAST:event_jButton1ActionPerformed
+
+    private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
+        irAVista("cardCuentas", true);
+    }//GEN-LAST:event_jButton2ActionPerformed
+
+    private void jButton4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton4ActionPerformed
+        irAVista("cardHistorial", true);
+    }//GEN-LAST:event_jButton4ActionPerformed
+
+    private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
+        javax.swing.JOptionPane.showMessageDialog(this, "Módulo de Operaciones en construcción");
+    }//GEN-LAST:event_jButton3ActionPerformed
+
+    private void btnVolverActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVolverActionPerformed
+        
+    }//GEN-LAST:event_btnVolverActionPerformed
 
     /**
      * @param args the command line arguments
