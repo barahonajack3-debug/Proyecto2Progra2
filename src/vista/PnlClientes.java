@@ -228,7 +228,7 @@ public class PnlClientes extends javax.swing.JPanel {
         jScrollPane2.setViewportView(tblClientes);
 
         jLabel6.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
-        jLabel6.setText("Buscar por nombre o identigicación");
+        jLabel6.setText("Buscar por nombre o identificación");
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);

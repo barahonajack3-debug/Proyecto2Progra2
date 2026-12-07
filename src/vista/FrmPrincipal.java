@@ -20,19 +20,25 @@ public class FrmPrincipal extends javax.swing.JFrame {
      */
     public FrmPrincipal() {
         initComponents();
-         // 1. Color blanco al subtítulo para que contraste con el banner azul
         jLabel2.setForeground(new java.awt.Color(210, 222, 238));
-        // 2. Registrar los paneles en el CardLayout
-        jPanel3.add(pnlMenu, "menu");
+
+        // 1. Ajustar tamaño compacto de la cuadrícula de botones
+        pnlMenu.setPreferredSize(new java.awt.Dimension(780, 240));
+        pnlMenu.setBorder(javax.swing.BorderFactory.createEmptyBorder(15, 15, 15, 15));
+        // 2. Pegar pnlMenu en la parte superior (NORTH) para eliminar el hueco gris
+        javax.swing.JPanel pnlWrapperMenu = new javax.swing.JPanel(new java.awt.BorderLayout());
+        pnlWrapperMenu.setOpaque(false);
+        pnlWrapperMenu.add(pnlMenu, java.awt.BorderLayout.NORTH);
+        // 3. Registrar las vistas en el CardLayout
+        jPanel3.add(pnlWrapperMenu, "menu");
         pnlClientes = new PnlClientes();
         pnlCuentas = new PnlCuentas();
         pnlMovimientos = new PnlMovimientos();
         jPanel3.add(pnlClientes, "cardClientes");
         jPanel3.add(pnlCuentas, "cardCuentas");
         jPanel3.add(pnlMovimientos, "cardHistorial");
-        // 3. Conectar el botón Volve
+        // 4. Conectar botón Volver e iniciar en el menú
         btnVolver.addActionListener(e -> irAVista("menu", false));
-        // 4. Iniciar mostrando el menú principal con su tamaño exacto
         irAVista("menu", false);
     }
 
@@ -41,15 +47,15 @@ public class FrmPrincipal extends javax.swing.JFrame {
         cl.show(jPanel3, nombreCard);
         btnVolver.setVisible(enModulo);
         if (enModulo) {
-            // Ajusta la ventana al tamaño del módulo seleccionado (Clientes, Cuentas, Historial)
             jLabel3.setText(obtenerTituloModulo(nombreCard));
             pack();
         } else {
-            // Restaura el tamaño compacto y simétrico del Menú Principal (igual al Design)
             jLabel3.setText("Menu Principal");
-            setSize(860, 520);
+            setSize(840, 560); // Espacio exacto para el encabezado + las 2 filas de botones
         }
-        setLocationRelativeTo(null); // Mantiene la ventana siempre centrada
+        revalidate();
+        repaint();
+        setLocationRelativeTo(null);
     }
 
     private String obtenerTituloModulo(String nombreCard) {

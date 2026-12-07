@@ -150,12 +150,14 @@ public class PnlMovimientos extends javax.swing.JPanel {
 
         btnBuscar.setBackground(new java.awt.Color(0, 102, 0));
         btnBuscar.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnBuscar.setForeground(new java.awt.Color(255, 255, 255));
         btnBuscar.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Iconos24/Search.png"))); // NOI18N
         btnBuscar.setText("Buscar");
         btnBuscar.addActionListener(this::btnBuscarActionPerformed);
 
         btnMostarTodos.setBackground(new java.awt.Color(23, 55, 94));
         btnMostarTodos.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnMostarTodos.setForeground(new java.awt.Color(255, 255, 255));
         btnMostarTodos.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Iconos24/New.png"))); // NOI18N
         btnMostarTodos.setText("Mostrar todos");
         btnMostarTodos.addActionListener(this::btnMostarTodosActionPerformed);
