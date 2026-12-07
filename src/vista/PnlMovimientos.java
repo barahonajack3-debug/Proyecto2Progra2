@@ -46,9 +46,14 @@ public class PnlMovimientos extends javax.swing.JPanel {
     }
     
     private void llenarTabla(ArrayList<Movimiento> movimientos) {
-        DefaultTableModel modelo =
-                (DefaultTableModel) tblMovimientos.getModel();
-        modelo.setRowCount(0);
+        DefaultTableModel modelo = new DefaultTableModel(
+                new Object[]{"ID", "Fecha", "Tipo", "Origen", "Destino",
+                    "Monto", "Estado", "Detalle"}, 0) {
+            @Override
+            public boolean isCellEditable(int fila, int columna) {
+                return false;
+            }
+        };                                  
         NumberFormat formatoMoneda =
                 NumberFormat.getCurrencyInstance(new Locale("es", "CR"));
         DateTimeFormatter formatoFecha =
@@ -58,26 +63,27 @@ public class PnlMovimientos extends javax.swing.JPanel {
             if (movimiento.getFecha() != null) {
                 fecha = movimiento.getFecha().format(formatoFecha);
             }
-            String origen = movimiento.getNumeroOrigen()== null
-                    ? "-"
-                    : movimiento.getNumeroOrigen();
-            String destino = movimiento.getNumeroDestino()== null
-                    ? "-"
-                    : movimiento.getNumeroDestino();
-            BigDecimal monto = movimiento.getMonto();
-            String montoFormateado =
-                    formatoMoneda.format(monto);
+            String origen = movimiento.getNumeroOrigen() == null
+                    ? "-" : movimiento.getNumeroOrigen();
+            String destino = movimiento.getNumeroDestino() == null
+                    ? "-" : movimiento.getNumeroDestino();
             modelo.addRow(new Object[]{
                 movimiento.getIdMovimiento(),
                 fecha,
                 movimiento.getTipo(),
                 origen,
                 destino,
-                montoFormateado,
+                formatoMoneda.format(movimiento.getMonto()),
                 movimiento.getEstado(),
                 movimiento.getDetalle()
             });
         }
+        tblMovimientos.setModel(modelo);
+    }
+    
+    public void actualizar() {
+        txtCuenta.setText("");
+        cargarMovimientos();
     }
     /**
      * This method is called from within the constructor to initialize the form.

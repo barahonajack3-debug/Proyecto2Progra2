@@ -82,6 +82,11 @@ public class PnlCuentas extends javax.swing.JPanel {
             JOptionPane.showMessageDialog(this,"Error de base de datos: " + e.getMessage());
         }
     }
+    
+    public void actualizar() {
+        cargarClientes();
+        refrescarTabla();
+    }
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
