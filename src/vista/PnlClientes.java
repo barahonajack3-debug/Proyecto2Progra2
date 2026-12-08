@@ -188,7 +188,7 @@ public class PnlClientes extends javax.swing.JPanel {
         btnModificar.setText("Modificar");
         btnModificar.addActionListener(this::btnModificarActionPerformed);
 
-        btnEliminar.setBackground(new java.awt.Color(204, 0, 51));
+        btnEliminar.setBackground(new java.awt.Color(153, 0, 0));
         btnEliminar.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnEliminar.setForeground(new java.awt.Color(255, 255, 255));
         btnEliminar.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Iconos24/Delete.png"))); // NOI18N
@@ -228,7 +228,7 @@ public class PnlClientes extends javax.swing.JPanel {
         jScrollPane2.setViewportView(tblClientes);
 
         jLabel6.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
-        jLabel6.setText("Buscar por nombre o identigicación");
+        jLabel6.setText("Buscar por nombre o identificación");
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
