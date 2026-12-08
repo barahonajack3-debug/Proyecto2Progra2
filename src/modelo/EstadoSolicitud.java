@@ -9,5 +9,9 @@ package modelo;
  * @author Usuario
  */
 public enum EstadoSolicitud {
-    
+    PENDIENTE,
+    PROCESANDO,
+    APLICADA,
+    RECHAZADA,
+    ERROR
 }
