@@ -91,6 +91,7 @@ public class PnlOperaciones extends javax.swing.JPanel {
         jButton3 = new javax.swing.JButton();
         jButton4 = new javax.swing.JButton();
         jCheckBox1 = new javax.swing.JCheckBox();
+        jButton5 = new javax.swing.JButton();
 
         jButton1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Iconos32/emblem-system.png"))); // NOI18N
         jButton1.setText("Procesar");
@@ -130,6 +131,9 @@ public class PnlOperaciones extends javax.swing.JPanel {
 
         jCheckBox1.setText("Simular error en transferencia");
 
+        jButton5.setText("Prueba de dos retiros");
+        jButton5.addActionListener(this::jButton5ActionPerformed);
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
         this.setLayout(layout);
         layout.setHorizontalGroup(
@@ -152,7 +156,9 @@ public class PnlOperaciones extends javax.swing.JPanel {
                     .addGroup(layout.createSequentialGroup()
                         .addComponent(jButton4)
                         .addGap(26, 26, 26)
-                        .addComponent(jCheckBox1)))
+                        .addComponent(jCheckBox1)
+                        .addGap(76, 76, 76)
+                        .addComponent(jButton5)))
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
@@ -178,7 +184,8 @@ public class PnlOperaciones extends javax.swing.JPanel {
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jButton4)
-                    .addComponent(jCheckBox1)))
+                    .addComponent(jCheckBox1)
+                    .addComponent(jButton5)))
         );
     }// </editor-fold>//GEN-END:initComponents
 
@@ -292,6 +299,19 @@ public class PnlOperaciones extends javax.swing.JPanel {
         }.execute();
     }//GEN-LAST:event_jButton4ActionPerformed
 
+    private void jButton5ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton5ActionPerformed
+        boolean pruebaIniciada = controladorSolicitudes.procesarPruebaRetiros(
+                () -> cambiarProcesamiento(true),
+                this::refrescarTablaSolicitudes,
+                this::finalizarProcesamiento);
+
+        if (!pruebaIniciada) {
+            JOptionPane.showMessageDialog(this,
+                    "Deje pendientes exactamente dos retiros de ₡10.000 de la misma cuenta. "
+                    + "La cuenta de prueba debe tener un saldo inicial de ₡10.000.");
+        }
+    }//GEN-LAST:event_jButton5ActionPerformed
+
     private void mostrarErrorIndividual() {
         JOptionPane.showMessageDialog(this, "No se pudo completar la operación.",
                 "Error", JOptionPane.ERROR_MESSAGE);
@@ -343,6 +363,7 @@ public class PnlOperaciones extends javax.swing.JPanel {
         jButton2.setEnabled(editable && hayCuentas && tipo != null);
         jButton3.setEnabled(editable);
         jButton4.setEnabled(editable && hayCuentas && tipo != null);
+        jButton5.setEnabled(editable);
         jCheckBox1.setEnabled(editable && tipo == TipoOperacion.TRANSFERENCIA);
         if (tipo != TipoOperacion.TRANSFERENCIA) {
             jCheckBox1.setSelected(false);
@@ -393,6 +414,7 @@ public class PnlOperaciones extends javax.swing.JPanel {
     private javax.swing.JButton jButton2;
     private javax.swing.JButton jButton3;
     private javax.swing.JButton jButton4;
+    private javax.swing.JButton jButton5;
     private javax.swing.JCheckBox jCheckBox1;
     private javax.swing.JComboBox<String> jComboBox1;
     private javax.swing.JComboBox<String> jComboBox2;

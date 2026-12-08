@@ -9,7 +9,9 @@ import hilos.TrabajadorSolicitudes;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.CountDownLatch;
 import javax.swing.SwingUtilities;
 import modelo.EstadoSolicitud;
 import modelo.Solicitud;
@@ -21,6 +23,7 @@ import modelo.TipoOperacion;
  */
 public class ControladorSolicitudes {
 
+    private static final BigDecimal MONTO_PRUEBA = new BigDecimal("10000");
     private final List<Solicitud> solicitudes = new ArrayList<>();
     private int siguienteId = 1;
     private boolean procesando;
@@ -78,14 +81,45 @@ public class ControladorSolicitudes {
             return false;
         }
 
+        iniciarTrabajadores(cola, null, alIniciar, refrescarTabla, alFinalizar);
+        return true;
+    }
+
+    public boolean procesarPruebaRetiros(
+            Runnable alIniciar, Runnable refrescarTabla, Runnable alFinalizar) {
+        List<Solicitud> pendientes = solicitudes.stream()
+                .filter(solicitud -> solicitud.getEstado() == EstadoSolicitud.PENDIENTE)
+                .toList();
+        if (pendientes.size() != 2
+                || !esRetiroDePrueba(pendientes.get(0))
+                || !esRetiroDePrueba(pendientes.get(1))
+                || !Objects.equals(pendientes.get(0).getIdCuentaOrigen(),
+                        pendientes.get(1).getIdCuentaOrigen())) {
+            return false;
+        }
+
+        iniciarTrabajadores(prepararCola(), new CountDownLatch(2),
+                alIniciar, refrescarTabla, alFinalizar);
+        return true;
+    }
+
+    private boolean esRetiroDePrueba(Solicitud solicitud) {
+        return solicitud.getTipo() == TipoOperacion.RETIRO
+                && solicitud.getIdCuentaOrigen() != null
+                && solicitud.getMonto().compareTo(MONTO_PRUEBA) == 0;
+    }
+
+    private void iniciarTrabajadores(ConcurrentLinkedQueue<Solicitud> cola,
+            CountDownLatch inicio, Runnable alIniciar, Runnable refrescarTabla,
+            Runnable alFinalizar) {
         OperacionDAO operacionDAO = new OperacionDAO();
 
         Thread trabajador1 = new Thread(
-                new TrabajadorSolicitudes(cola, operacionDAO, refrescarTabla),
+                new TrabajadorSolicitudes(cola, operacionDAO, refrescarTabla, inicio),
                 "Trabajador 1");
 
         Thread trabajador2 = new Thread(
-                new TrabajadorSolicitudes(cola, operacionDAO, refrescarTabla),
+                new TrabajadorSolicitudes(cola, operacionDAO, refrescarTabla, inicio),
                 "Trabajador 2");
 
         Thread coordinador = new Thread(() -> {
@@ -102,7 +136,6 @@ public class ControladorSolicitudes {
 
         alIniciar.run();
         coordinador.start();
-        return true;
     }
 
     private void esperarTrabajadores(Thread trabajador1, Thread trabajador2) {
