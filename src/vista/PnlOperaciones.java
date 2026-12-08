@@ -83,6 +83,7 @@ public class PnlOperaciones extends javax.swing.JPanel {
         jComboBox3 = new javax.swing.JComboBox<>();
         jTextField1 = new javax.swing.JTextField();
 
+        jButton1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Iconos32/emblem-system.png"))); // NOI18N
         jButton1.setText("Procesar");
         jButton1.addActionListener(this::jButton1ActionPerformed);
 
@@ -99,6 +100,7 @@ public class PnlOperaciones extends javax.swing.JPanel {
         ));
         jScrollPane1.setViewportView(jTable1);
 
+        jButton2.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Iconos48/add_48.png"))); // NOI18N
         jButton2.setText("Agregar solicitud");
         jButton2.addActionListener(this::jButton2ActionPerformed);
 
