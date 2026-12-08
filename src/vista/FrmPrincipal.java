@@ -37,6 +37,7 @@ public class FrmPrincipal extends javax.swing.JFrame {
         jPanel3.add(pnlClientes, "cardClientes");
         jPanel3.add(pnlCuentas, "cardCuentas");
         jPanel3.add(pnlMovimientos, "cardHistorial");
+        jPanel3.add(new PnlOperaciones(), "cardOperaciones");
         // 4. Conectar botón Volver e iniciar en el menú
         btnVolver.addActionListener(e -> irAVista("menu", false));
         irAVista("menu", false);
@@ -229,7 +230,7 @@ public class FrmPrincipal extends javax.swing.JFrame {
     }//GEN-LAST:event_jButton4ActionPerformed
 
     private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
-        javax.swing.JOptionPane.showMessageDialog(this, "Módulo de Operaciones en construcción");
+        irAVista("cardOperaciones", true);
     }//GEN-LAST:event_jButton3ActionPerformed
 
     private void btnVolverActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVolverActionPerformed
