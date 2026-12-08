@@ -203,7 +203,8 @@ public class OperacionDAO {
         return null;
     }
 
-    private String validarEntrada (TipoOperacion tipo, Integer idCuentaOrigen,Integer idCuentaDestino, BigDecimal monto){
+    public static String validarEntrada(TipoOperacion tipo, Integer idCuentaOrigen,
+            Integer idCuentaDestino, BigDecimal monto) {
       
         if (tipo == null){
             return "Seleccione un tipo de operación.";
