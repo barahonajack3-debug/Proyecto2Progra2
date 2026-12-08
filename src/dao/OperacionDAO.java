@@ -89,7 +89,7 @@ public class OperacionDAO {
                     actualizarSaldo(conexion, idCuentaOrigen, nuevoSaldoOrigen);
 
                     if (simularError) {
-                        throw new SQLException("Error simulado en la transferencia.");
+                        throw new ErrorSimuladoTransferencia();
                     }
 
                     actualizarSaldo(conexion, idCuentaDestino, nuevoSaldoDestino);
@@ -111,10 +111,17 @@ public class OperacionDAO {
                     conexion.rollback();
                 }
             }
+        } catch (ErrorSimuladoTransferencia ex) {
+            return new ResultadoOperacion(EstadoOperacion.ERROR,
+                    "Error simulado. Se revirtió la transferencia y se conservaron los saldos.");
         } catch (SQLException ex) {
             return new ResultadoOperacion(
                     EstadoOperacion.ERROR, "Ocurrió un error en la transacción bancaria.");
         }
+    }
+
+    private static final class ErrorSimuladoTransferencia extends SQLException {
+        private static final long serialVersionUID = 1L;
     }
 
     private void actualizarSaldo(

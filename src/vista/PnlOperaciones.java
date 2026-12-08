@@ -10,13 +10,15 @@ import dao.OperacionDAO;
 import java.awt.event.HierarchyEvent;
 import java.math.BigDecimal;
 import java.sql.SQLException;
+import java.text.NumberFormat;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.ExecutionException;
 import java.util.function.Consumer;
-import javax.swing.BorderFactory;
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.JComboBox;
 import javax.swing.JOptionPane;
+import javax.swing.JTable;
 import javax.swing.SwingWorker;
 import javax.swing.table.DefaultTableModel;
 import modelo.Cuenta;
@@ -33,6 +35,7 @@ public class PnlOperaciones extends javax.swing.JPanel {
     private final ControladorSolicitudes controladorSolicitudes =
             new ControladorSolicitudes();
     private final CuentaDAO cuentaDAO = new CuentaDAO();
+    private final NumberFormat colones = NumberFormat.getCurrencyInstance(Locale.of("es", "CR"));
     private List<Cuenta> cuentas = List.of();
     private Consumer<Boolean> notificarProcesamiento = procesando -> {};
     private Runnable refrescarModulos = () -> {};
@@ -42,16 +45,6 @@ public class PnlOperaciones extends javax.swing.JPanel {
      */
     public PnlOperaciones() {
         initComponents();
-        jComboBox1.setBorder(BorderFactory.createTitledBorder("Tipo"));
-        jComboBox2.setBorder(BorderFactory.createTitledBorder("Cuenta de origen"));
-        jComboBox3.setBorder(BorderFactory.createTitledBorder("Cuenta de destino"));
-        jTextField1.setBorder(BorderFactory.createTitledBorder("Monto en colones"));
-        jTextField1.setText("");
-        jTextField1.setColumns(12);
-        jComboBox1.setModel(new DefaultComboBoxModel<>(
-                new String[]{"Depósito", "Retiro", "Transferencia"}));
-        jComboBox2.removeAllItems();
-        jComboBox3.removeAllItems();
         jComboBox1.addActionListener(evento -> actualizarCampos());
         actualizarCampos();
 
@@ -61,14 +54,12 @@ public class PnlOperaciones extends javax.swing.JPanel {
                 cargarCuentas();
             }
         });
-        jTable1.setModel(new DefaultTableModel(
-                new String[]{"ID", "Tipo", "Origen", "Destino", "Monto",
-                    "Estado", "Resultado", "Hilo"}, 0) {
-            @Override
-            public boolean isCellEditable(int fila, int columna) {
-                return false;
-            }
-        });
+        jTable1.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
+        int[] anchosColumnas = {32, 96, 52, 56, 90, 100, 320, 110};
+        for (int columna = 0; columna < anchosColumnas.length; columna++) {
+            jTable1.getColumnModel().getColumn(columna)
+                    .setPreferredWidth(anchosColumnas[columna]);
+        }
     }
 
     /**
@@ -99,28 +90,35 @@ public class PnlOperaciones extends javax.swing.JPanel {
 
         jTable1.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null}
+
             },
             new String [] {
-                "Title 1", "Title 2", "Title 3", "Title 4"
+                "ID", "Tipo", "Origen", "Destino", "Monto", "Estado", "Resultado", "Hilo"
             }
-        ));
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
         jScrollPane1.setViewportView(jTable1);
 
         jButton2.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Iconos48/add_48.png"))); // NOI18N
         jButton2.setText("Agregar solicitud");
         jButton2.addActionListener(this::jButton2ActionPerformed);
 
-        jComboBox1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        jComboBox1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Depósito", "Retiro", "Transferencia" }));
+        jComboBox1.setBorder(javax.swing.BorderFactory.createTitledBorder("Tipo"));
 
-        jComboBox2.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        jComboBox2.setBorder(javax.swing.BorderFactory.createTitledBorder("Cuenta de origen"));
 
-        jComboBox3.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        jComboBox3.setBorder(javax.swing.BorderFactory.createTitledBorder("Cuenta de destino"));
 
-        jTextField1.setText("jTextField1");
+        jTextField1.setColumns(12);
+        jTextField1.setBorder(javax.swing.BorderFactory.createTitledBorder("Monto en colones"));
 
         jButton3.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Iconos24/Delete.png"))); // NOI18N
         jButton3.setText("Quitar solicitud");
@@ -140,25 +138,24 @@ public class PnlOperaciones extends javax.swing.JPanel {
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addContainerGap()
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                     .addGroup(layout.createSequentialGroup()
                         .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 375, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(jButton3)
-                            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                .addComponent(jButton2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                .addComponent(jComboBox1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addComponent(jComboBox2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addComponent(jComboBox3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addComponent(jButton1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED))
                     .addGroup(layout.createSequentialGroup()
                         .addComponent(jButton4)
-                        .addGap(26, 26, 26)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addComponent(jCheckBox1)
-                        .addGap(76, 76, 76)
-                        .addComponent(jButton5)))
+                        .addGap(55, 55, 55)))
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addComponent(jButton2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(jButton1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(jComboBox2, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(jComboBox3, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(jComboBox1, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(jTextField1)
+                    .addComponent(jButton3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(jButton5, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
@@ -283,9 +280,14 @@ public class PnlOperaciones extends javax.swing.JPanel {
             protected void done() {
                 try {
                     ResultadoOperacion resultado = get();
+                    int tipoMensaje = switch (resultado.getEstado()) {
+                        case APLICADA -> JOptionPane.INFORMATION_MESSAGE;
+                        case RECHAZADA, INVALIDA -> JOptionPane.WARNING_MESSAGE;
+                        case ERROR -> JOptionPane.ERROR_MESSAGE;
+                    };
                     JOptionPane.showMessageDialog(PnlOperaciones.this,
                             resultado.getMensaje(), resultado.getEstado().name(),
-                            JOptionPane.INFORMATION_MESSAGE);
+                            tipoMensaje);
                 } catch (InterruptedException ex) {
                     Thread.currentThread().interrupt();
                     mostrarErrorIndividual();
@@ -400,7 +402,7 @@ public class PnlOperaciones extends javax.swing.JPanel {
                 solicitud.getTipo(),
                 solicitud.getIdCuentaOrigen(),
                 solicitud.getIdCuentaDestino(),
-                solicitud.getMonto(),
+                colones.format(solicitud.getMonto()),
                 solicitud.getEstado(),
                 solicitud.getResultado(),
                 solicitud.getNombreHilo()
