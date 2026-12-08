@@ -37,7 +37,14 @@ public class FrmPrincipal extends javax.swing.JFrame {
         jPanel3.add(pnlClientes, "cardClientes");
         jPanel3.add(pnlCuentas, "cardCuentas");
         jPanel3.add(pnlMovimientos, "cardHistorial");
-        jPanel3.add(new PnlOperaciones(), "cardOperaciones");
+        PnlOperaciones pnlOperaciones = new PnlOperaciones();
+        pnlOperaciones.configurarIntegracion(
+                procesando -> btnVolver.setEnabled(!procesando),
+                () -> {
+                    pnlCuentas.actualizar();
+                    pnlMovimientos.actualizar();
+                });
+        jPanel3.add(pnlOperaciones, "cardOperaciones");
         // 4. Conectar botón Volver e iniciar en el menú
         btnVolver.addActionListener(e -> irAVista("menu", false));
         irAVista("menu", false);

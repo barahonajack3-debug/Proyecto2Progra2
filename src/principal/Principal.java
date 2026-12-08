@@ -4,9 +4,7 @@
  */
 package principal;
 
-import java.awt.EventQueue;
-import javax.swing.JFrame;
-import vista.PnlClientes;
+import vista.FrmPrincipal;
 
 /**
  *
@@ -15,6 +13,6 @@ import vista.PnlClientes;
 public class Principal {
 
     public static void main(String[] args) {
-        
+        FrmPrincipal.main(args);
     }
 }

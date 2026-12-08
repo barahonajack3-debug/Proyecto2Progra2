@@ -11,12 +11,16 @@ import java.awt.event.HierarchyEvent;
 import java.math.BigDecimal;
 import java.sql.SQLException;
 import java.util.List;
+import java.util.concurrent.ExecutionException;
+import java.util.function.Consumer;
 import javax.swing.BorderFactory;
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.JComboBox;
 import javax.swing.JOptionPane;
+import javax.swing.SwingWorker;
 import javax.swing.table.DefaultTableModel;
 import modelo.Cuenta;
+import modelo.ResultadoOperacion;
 import modelo.Solicitud;
 import modelo.TipoOperacion;
 
@@ -30,6 +34,8 @@ public class PnlOperaciones extends javax.swing.JPanel {
             new ControladorSolicitudes();
     private final CuentaDAO cuentaDAO = new CuentaDAO();
     private List<Cuenta> cuentas = List.of();
+    private Consumer<Boolean> notificarProcesamiento = procesando -> {};
+    private Runnable refrescarModulos = () -> {};
 
     /**
      * Creates new form PnlOperaciones
@@ -83,6 +89,8 @@ public class PnlOperaciones extends javax.swing.JPanel {
         jComboBox3 = new javax.swing.JComboBox<>();
         jTextField1 = new javax.swing.JTextField();
         jButton3 = new javax.swing.JButton();
+        jButton4 = new javax.swing.JButton();
+        jCheckBox1 = new javax.swing.JCheckBox();
 
         jButton1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Iconos32/emblem-system.png"))); // NOI18N
         jButton1.setText("Procesar");
@@ -117,49 +125,60 @@ public class PnlOperaciones extends javax.swing.JPanel {
         jButton3.setText("Quitar solicitud");
         jButton3.addActionListener(this::jButton3ActionPerformed);
 
+        jButton4.setText("Ejecutar");
+        jButton4.addActionListener(this::jButton4ActionPerformed);
+
+        jCheckBox1.setText("Simular error en transferencia");
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
         this.setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 375, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                    .addComponent(jButton2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(jComboBox1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jComboBox2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jComboBox3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jButton1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 375, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(jButton3)
+                            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                .addComponent(jButton2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(jComboBox1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(jComboBox2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(jComboBox3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(jButton1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(jButton4)
+                        .addGap(26, 26, 26)
+                        .addComponent(jCheckBox1)))
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(jButton3)
-                .addGap(118, 118, 118))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addContainerGap()
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                    .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)
                     .addGroup(layout.createSequentialGroup()
-                        .addGap(19, 19, 19)
                         .addComponent(jButton1)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addComponent(jButton2)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jButton2)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                         .addComponent(jComboBox1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(18, 18, 18)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                         .addComponent(jComboBox2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(18, 18, 18)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                         .addComponent(jComboBox3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(18, 18, 18)
-                        .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(layout.createSequentialGroup()
-                        .addContainerGap()
-                        .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 275, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addComponent(jButton3)))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(jButton3))
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jButton4)
+                    .addComponent(jCheckBox1)))
         );
     }// </editor-fold>//GEN-END:initComponents
 
@@ -167,7 +186,7 @@ public class PnlOperaciones extends javax.swing.JPanel {
         boolean loteIniciado = controladorSolicitudes.procesarPendientes(
                 () -> cambiarProcesamiento(true),
                 this::refrescarTablaSolicitudes,
-                () -> cambiarProcesamiento(false));
+                this::finalizarProcesamiento);
 
         if (!loteIniciado) {
             JOptionPane.showMessageDialog(this, "No hay solicitudes pendientes.");
@@ -175,6 +194,22 @@ public class PnlOperaciones extends javax.swing.JPanel {
     }//GEN-LAST:event_jButton1ActionPerformed
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
+        DatosOperacion datos = leerOperacion();
+        if (datos == null) {
+            return;
+        }
+
+        controladorSolicitudes.agregarSolicitud(
+                datos.tipo(), datos.origen(), datos.destino(), datos.monto());
+        refrescarTablaSolicitudes();
+        jTextField1.setText("");
+    }//GEN-LAST:event_jButton2ActionPerformed
+
+    private record DatosOperacion(TipoOperacion tipo, Integer origen,
+            Integer destino, BigDecimal monto) {
+    }
+
+    private DatosOperacion leerOperacion() {
         TipoOperacion tipo = tipoSeleccionado();
         Integer origen = tipo == TipoOperacion.DEPOSITO ? null : obtenerIdCuenta(jComboBox2);
         Integer destino = tipo == TipoOperacion.RETIRO ? null : obtenerIdCuenta(jComboBox3);
@@ -189,19 +224,17 @@ public class PnlOperaciones extends javax.swing.JPanel {
         } catch (NumberFormatException ex) {
             JOptionPane.showMessageDialog(this,
                     "Ingrese un monto sin separadores de miles y con hasta dos decimales.");
-            return;
+            return null;
         }
 
         String error = OperacionDAO.validarEntrada(tipo, origen, destino, monto);
         if (error != null) {
             JOptionPane.showMessageDialog(this, error);
-            return;
+            return null;
         }
 
-        controladorSolicitudes.agregarSolicitud(tipo, origen, destino, monto);
-        refrescarTablaSolicitudes();
-        jTextField1.setText("");
-    }//GEN-LAST:event_jButton2ActionPerformed
+        return new DatosOperacion(tipo, origen, destino, monto);
+    }
 
     private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
         int filaVista = jTable1.getSelectedRow();
@@ -220,6 +253,49 @@ public class PnlOperaciones extends javax.swing.JPanel {
                     "Solo se pueden quitar solicitudes pendientes.");
         }
     }//GEN-LAST:event_jButton3ActionPerformed
+
+    private void jButton4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton4ActionPerformed
+        DatosOperacion datos = leerOperacion();
+        if (datos == null) {
+            return;
+        }
+
+        boolean simularError = datos.tipo() == TipoOperacion.TRANSFERENCIA
+                && jCheckBox1.isSelected();
+        cambiarProcesamiento(true);
+
+        new SwingWorker<ResultadoOperacion, Void>() {
+            @Override
+            protected ResultadoOperacion doInBackground() {
+                return new OperacionDAO().ejecutarOperacion(
+                        datos.tipo(), datos.origen(), datos.destino(),
+                        datos.monto(), simularError);
+            }
+
+            @Override
+            protected void done() {
+                try {
+                    ResultadoOperacion resultado = get();
+                    JOptionPane.showMessageDialog(PnlOperaciones.this,
+                            resultado.getMensaje(), resultado.getEstado().name(),
+                            JOptionPane.INFORMATION_MESSAGE);
+                } catch (InterruptedException ex) {
+                    Thread.currentThread().interrupt();
+                    mostrarErrorIndividual();
+                } catch (ExecutionException ex) {
+                    mostrarErrorIndividual();
+                } finally {
+                    jCheckBox1.setSelected(false);
+                    finalizarProcesamiento();
+                }
+            }
+        }.execute();
+    }//GEN-LAST:event_jButton4ActionPerformed
+
+    private void mostrarErrorIndividual() {
+        JOptionPane.showMessageDialog(this, "No se pudo completar la operación.",
+                "Error", JOptionPane.ERROR_MESSAGE);
+    }
 
     private TipoOperacion tipoSeleccionado() {
         return switch (jComboBox1.getSelectedIndex()) {
@@ -266,11 +342,31 @@ public class PnlOperaciones extends javax.swing.JPanel {
         jTextField1.setEnabled(editable);
         jButton2.setEnabled(editable && hayCuentas && tipo != null);
         jButton3.setEnabled(editable);
+        jButton4.setEnabled(editable && hayCuentas && tipo != null);
+        jCheckBox1.setEnabled(editable && tipo == TipoOperacion.TRANSFERENCIA);
+        if (tipo != TipoOperacion.TRANSFERENCIA) {
+            jCheckBox1.setSelected(false);
+        }
     }
 
     private void cambiarProcesamiento(boolean procesando) {
         jButton1.setEnabled(!procesando);
         actualizarCampos();
+        notificarProcesamiento.accept(procesando);
+    }
+
+    void configurarIntegracion(Consumer<Boolean> notificarProcesamiento,
+            Runnable refrescarModulos) {
+        this.notificarProcesamiento = notificarProcesamiento;
+        this.refrescarModulos = refrescarModulos;
+    }
+
+    private void finalizarProcesamiento() {
+        try {
+            refrescarModulos.run();
+        } finally {
+            cambiarProcesamiento(false);
+        }
     }
 
     private void refrescarTablaSolicitudes() {
@@ -296,6 +392,8 @@ public class PnlOperaciones extends javax.swing.JPanel {
     private javax.swing.JButton jButton1;
     private javax.swing.JButton jButton2;
     private javax.swing.JButton jButton3;
+    private javax.swing.JButton jButton4;
+    private javax.swing.JCheckBox jCheckBox1;
     private javax.swing.JComboBox<String> jComboBox1;
     private javax.swing.JComboBox<String> jComboBox2;
     private javax.swing.JComboBox<String> jComboBox3;
