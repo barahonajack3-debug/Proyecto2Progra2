@@ -11,6 +11,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Types;
 import modelo.EstadoOperacion;
 import modelo.ResultadoOperacion;
 import modelo.TipoOperacion;
@@ -69,43 +70,35 @@ public class OperacionDAO {
                             EstadoOperacion.INVALIDA, "La cuenta de destino no existe.");
                 }
 
-                if (tipo == TipoOperacion.TRANSFERENCIA) {
-                    String motivoRechazo = validarTransferencia(origen, destino, monto);
-
-                    if (motivoRechazo != null) {
-                        registrarMovimiento(conexion, idCuentaOrigen, idCuentaDestino,
-                                tipo, monto, "RECHAZADO", motivoRechazo);
-
-                        conexion.commit();
-                        transaccionConfirmada = true;
-
-                        return new ResultadoOperacion(
-                                EstadoOperacion.RECHAZADA, motivoRechazo);
-                    }
-
-                    BigDecimal nuevoSaldoOrigen = origen.saldo().subtract(monto);
-                    BigDecimal nuevoSaldoDestino = destino.saldo().add(monto);
-
-                    actualizarSaldo(conexion, idCuentaOrigen, nuevoSaldoOrigen);
-
-                    if (simularError) {
-                        throw new ErrorSimuladoTransferencia();
-                    }
-
-                    actualizarSaldo(conexion, idCuentaDestino, nuevoSaldoDestino);
-
-                    String detalle = "Transferencia aplicada correctamente.";
+                String motivoRechazo = validarCuentasBloqueadas(origen, destino, monto);
+                if (motivoRechazo != null) {
                     registrarMovimiento(conexion, idCuentaOrigen, idCuentaDestino,
-                            tipo, monto, "APLICADO", detalle);
-
+                            tipo, monto, "RECHAZADO", motivoRechazo);
                     conexion.commit();
                     transaccionConfirmada = true;
-
-                    return new ResultadoOperacion(EstadoOperacion.APLICADA, detalle);
+                    return new ResultadoOperacion(EstadoOperacion.RECHAZADA, motivoRechazo);
                 }
 
-                return new ResultadoOperacion(
-                        EstadoOperacion.ERROR, "Operación aún no implementada.");
+                if (origen != null) {
+                    actualizarSaldo(conexion, idCuentaOrigen, origen.saldo().subtract(monto));
+                }
+                if (tipo == TipoOperacion.TRANSFERENCIA && simularError) {
+                    throw new ErrorSimuladoTransferencia();
+                }
+                if (destino != null) {
+                    actualizarSaldo(conexion, idCuentaDestino, destino.saldo().add(monto));
+                }
+
+                String detalle = switch (tipo) {
+                    case DEPOSITO -> "Depósito aplicado correctamente.";
+                    case RETIRO -> "Retiro aplicado correctamente.";
+                    case TRANSFERENCIA -> "Transferencia aplicada correctamente.";
+                };
+                registrarMovimiento(conexion, idCuentaOrigen, idCuentaDestino,
+                        tipo, monto, "APLICADO", detalle);
+                conexion.commit();
+                transaccionConfirmada = true;
+                return new ResultadoOperacion(EstadoOperacion.APLICADA, detalle);
             } finally {
                 if (!transaccionConfirmada) {
                     conexion.rollback();
@@ -142,8 +135,8 @@ public class OperacionDAO {
 
     private void registrarMovimiento(
             Connection conexion,
-            int idCuentaOrigen,
-            int idCuentaDestino,
+            Integer idCuentaOrigen,
+            Integer idCuentaDestino,
             TipoOperacion tipo,
             BigDecimal monto,
             String estado,
@@ -152,8 +145,8 @@ public class OperacionDAO {
         String sql = "{CALL sp_registrar_movimiento(?, ?, ?, ?, ?, ?)}";
 
         try (CallableStatement movimiento = conexion.prepareCall(sql)) {
-            movimiento.setInt(1, idCuentaOrigen);
-            movimiento.setInt(2, idCuentaDestino);
+            movimiento.setObject(1, idCuentaOrigen, Types.INTEGER);
+            movimiento.setObject(2, idCuentaDestino, Types.INTEGER);
             movimiento.setString(3, tipo.name());
             movimiento.setBigDecimal(4, monto);
             movimiento.setString(5, estado);
@@ -185,25 +178,24 @@ public class OperacionDAO {
         }
     }
     
-    private String validarTransferencia(
+    private String validarCuentasBloqueadas(
             CuentaBloqueada origen,
             CuentaBloqueada destino,
             BigDecimal monto) {
 
-        if (!"ACTIVA".equals(origen.estado())) {
+        if (origen != null && !"ACTIVA".equals(origen.estado())) {
             return "La cuenta de origen está cerrada.";
         }
 
-        if (!"ACTIVA".equals(destino.estado())) {
+        if (destino != null && !"ACTIVA".equals(destino.estado())) {
             return "La cuenta de destino está cerrada.";
         }
 
-        if (origen.saldo().compareTo(monto) < 0) {
+        if (origen != null && origen.saldo().compareTo(monto) < 0) {
             return "La cuenta de origen no tiene fondos suficientes.";
         }
 
-        BigDecimal saldoDestinoResultante = destino.saldo().add(monto);
-        if (saldoDestinoResultante.compareTo(MONTO_MAXIMO) > 0) {
+        if (destino != null && destino.saldo().add(monto).compareTo(MONTO_MAXIMO) > 0) {
             return "El saldo de la cuenta de destino superaría el límite permitido.";
         }
 
