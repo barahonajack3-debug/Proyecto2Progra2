@@ -32,14 +32,37 @@ public class MovimientoDAO {
     }
 
     // Muestra los movimientos donde la cuenta es origen O destino
-    public ArrayList<Movimiento> listarPorCuenta(int idCuenta) throws SQLException {
+    public ArrayList<Movimiento> listarPorNumeroCuenta(String numeroCuenta)throws SQLException {
         String sql = SQL_BASE
-            + "WHERE m.cuenta_origen = ? OR m.cuenta_destino = ? "
-            + ORDEN;
-        return ejecutarListado(sql, idCuenta);
+        + "WHERE co.numero_cuenta = ? OR cd.numero_cuenta = ? "
+        + ORDEN;
+        return ejecutarListadoPorNumero(sql, numeroCuenta);
     }
 
-    //
+    private ArrayList<Movimiento> ejecutarListadoPorNumero(
+        String sql, String numeroCuenta) throws SQLException {
+        ArrayList<Movimiento> movimientos = new ArrayList<>();
+        try (Connection con = ConexionBD.conectar();
+            PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, numeroCuenta);
+            ps.setString(2, numeroCuenta);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    movimientos.add(new Movimiento(
+                    rs.getInt("id_movimiento"),
+                    rs.getTimestamp("fecha").toLocalDateTime(),
+                    rs.getString("tipo"),
+                    rs.getString("origen"),
+                    rs.getString("destino"),
+                    rs.getBigDecimal("monto"),
+                    rs.getString("estado"),
+                    rs.getString("detalle")));
+                }
+            }
+        }
+        return movimientos;
+    }
+
     private ArrayList<Movimiento> ejecutarListado(String sql, Integer idCuenta)throws SQLException {
         ArrayList<Movimiento> movimientos = new ArrayList<>();
         try (Connection con = ConexionBD.conectar();

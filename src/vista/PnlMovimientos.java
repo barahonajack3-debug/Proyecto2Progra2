@@ -5,7 +5,6 @@
 package vista;
 
 import controlador.ControladorMovimientos;
-import java.math.BigDecimal;
 import java.text.NumberFormat;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -19,11 +18,8 @@ import modelo.Movimiento;
  * @author USER
  */
 public class PnlMovimientos extends javax.swing.JPanel {
-
     private final ControladorMovimientos controlador;
-    /**
-     * Creates new form PnlMovimientos
-     */
+    
     public PnlMovimientos() {
         initComponents();
         controlador = new ControladorMovimientos();
@@ -242,37 +238,25 @@ public class PnlMovimientos extends javax.swing.JPanel {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnBuscarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBuscarActionPerformed
-        String texto = txtCuenta.getText().trim();
-        if (texto.isEmpty()) {
+        String numeroCuenta = txtCuenta.getText().trim();
+        if (numeroCuenta.isEmpty()) {
             JOptionPane.showMessageDialog(
-                this,
-                "Ingrese un número de cuenta.",
+                this,"Ingrese un número de cuenta.",
                 "Dato requerido",
-                JOptionPane.WARNING_MESSAGE
-            );
+                JOptionPane.WARNING_MESSAGE);
             return;
         }
         try {
-            int idCuenta = Integer.parseInt(texto);
             ArrayList<Movimiento> movimientos =
-                    controlador.listarPorCuenta(idCuenta);
+                controlador.listarPorNumeroCuenta(numeroCuenta);
             llenarTabla(movimientos);
-        } catch (NumberFormatException e) {
-            JOptionPane.showMessageDialog(
-                this,
-                "El número de cuenta debe ser numérico.",
-                "Dato inválido",
-                JOptionPane.WARNING_MESSAGE
-            );
         } catch (Exception e) {
             JOptionPane.showMessageDialog(
                 this,
                 "No se pudieron consultar los movimientos.\n"
-                + e.getMessage(),
-                "Error",
-                JOptionPane.ERROR_MESSAGE
-            );
-        }   
+                + e.getMessage(),"Error",
+            JOptionPane.ERROR_MESSAGE);
+        }
     }//GEN-LAST:event_btnBuscarActionPerformed
 
     private void btnMostarTodosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMostarTodosActionPerformed

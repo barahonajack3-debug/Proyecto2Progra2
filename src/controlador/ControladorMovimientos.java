@@ -24,7 +24,7 @@ public class ControladorMovimientos {
         return dao.listar();
     }
 
-    public ArrayList<Movimiento> listarPorCuenta(int idCuenta) throws SQLException {
-        return dao.listarPorCuenta(idCuenta);
+    public ArrayList<Movimiento> listarPorNumeroCuenta(String numeroCuenta) throws SQLException {
+        return dao.listarPorNumeroCuenta(numeroCuenta);
     }
 }
